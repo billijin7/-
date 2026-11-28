@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>진단도구 | SAPE-Dx — 중대재해처벌법 안전·보건 확보의무 진단</title>
+<meta name="description" content="중대재해처벌법 제4조 안전·보건 확보의무 이행 자율진단. 3파트 22문항, 반기 1회 이상 점검 누락 자동 판정, 사무직 전용 사업장 특례 반영, 자율점검표 붙임문 자동 생성.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav__inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark">SD</span>
+      <span>SAPE-Dx<span class="brand__sub">Safety · Accountability · Performance Evaluation</span></span>
+    </a>
+    <nav class="nav__links" aria-label="주요 메뉴">
+      <a href="index.html">기획서</a>
+      <a href="diagnostic.html" aria-current="page">진단도구</a>
+      <a href="prompt.html">AI 프롬프트</a>
+      <a href="index.html#model" class="nav__cta">진단 모델</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <div class="dx-shell">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="dx-side">
+      <div class="dx-side__box">
+        <div class="dx-side__title">진단 진행</div>
+        <nav id="dxNav" aria-label="진단 목차"></nav>
+        <div class="dx-side__foot">
+          <button class="btn btn--primary btn--sm" id="btnGotoResult" type="button">결과 산출하기</button>
+          <button class="btn btn--gold btn--sm" id="btnDemo" type="button">예시 응답으로 보기</button>
+          <button class="btn btn--line btn--sm" id="btnPrint" type="button">인쇄 / PDF</button>
+          <button class="btn btn--line btn--sm" id="btnReset" type="button" style="color:var(--bad)">응답 초기화</button>
+          <p style="font-size:.7rem;color:var(--ink-3);margin:.3rem 0 0;line-height:1.5">응답은 이 브라우저에만 저장되며 서버로 전송되지 않습니다.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ MAIN ============ -->
+    <div class="dx-main">
+
+      <!-- 인트로 -->
+      <section class="dx-sec" style="border-left:4px solid var(--gold)">
+        <div class="dx-sec__head" style="background:linear-gradient(180deg,#fdfaf2,#f8f4e8)">
+          <span class="eyebrow">SAPE-Dx v1.0 · 자율진단</span>
+          <h2>사업주·경영책임자 안전·보건 확보의무 이행 진단</h2>
+          <p>중대재해처벌법 제4조 제1항의 <b>체계 구축(A)</b>과 <b>반기 1회 이상 점검·평가(B)</b>, 사무직 전용 사업장의 <b>특례·이행 인프라(C)</b>를 22문항으로 진단합니다. 약 12분 소요.</p>
+        </div>
+        <div style="padding:1rem 1.4rem 1.3rem">
+          <div class="grid grid-3" style="gap:.7rem">
+            <div class="card card--flat" style="padding:.85rem 1rem">
+              <h4 style="margin:0 0 .2rem;font-size:.82rem">A · 체계 구축 30점</h4>
+              <p style="font-size:.78rem;color:var(--ink-3);margin:0">9문항 — “만들었는가”</p>
+            </div>
+            <div class="card card--flat" style="padding:.85rem 1rem">
+              <h4 style="margin:0 0 .2rem;font-size:.82rem">B · 반기 점검 40점</h4>
+              <p style="font-size:.78rem;color:var(--ink-3);margin:0">7문항 — “점검했는가”</p>
+            </div>
+            <div class="card card--flat" style="padding:.85rem 1rem">
+              <h4 style="margin:0 0 .2rem;font-size:.82rem">C · 특례·인프라 30점</h4>
+              <p style="font-size:.78rem;color:var(--ink-3);margin:0">6문항 — “누락을 막는가”</p>
+            </div>
+          </div>
+          <div class="note" style="margin:.9rem 0 0">
+            <p><strong>판정 척도.</strong> <b>이행</b>(증빙 확인 가능) · <b>부분이행</b>(일부만·형식적) · <b>미이행</b>(없음·미실시) · <b>해당없음</b>(적용 제외 + 사유 필수). 해당없음은 점수 분모에서 제외되어 감점되지 않지만, 사유가 없으면 리포트에 “판정 근거 미비”로 표시됩니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 진행률 -->
+      <div class="dx-progress">
+        <div class="dx-progress__top">
+          <span>응답 진행률 <b id="pLabel">0%</b></span>
+          <span style="color:var(--ink-3);font-size:.78rem">자동 저장됨</span>
+        </div>
+        <div class="pbar"><i id="pbar"></i></div>
+        <div class="dx-progress__stats" id="pStats"></div>
+      </div>
+
+      <!-- 사업장 개요 -->
+      <section class="dx-sec" id="profile">
+        <div class="dx-sec__head">
+          <span class="eyebrow">Step 1</span>
+          <h2>사업장 개요</h2>
+          <p>리포트 상단과 자율점검표 1항(사업장 현황)에 사용됩니다. 진단 범위를 정확히 하기 위해 <b>사무직 전용 사업장 여부</b>는 반드시 선택하세요.</p>
+        </div>
+        <div class="pform" id="profileForm"></div>
+      </section>
+
+      <!-- 문항 (JS 렌더) -->
+      <div id="dxSections"></div>
+
+      <!-- 결과 -->
+      <section class="dx-sec" id="result">
+        <div class="dx-sec__head">
+          <span class="eyebrow">Step 3</span>
+          <h2>진단 결과</h2>
+          <p>등급·플래그·취약 항목·자율점검표 붙임문을 한 번에 산출합니다. 응답을 수정하면 결과도 함께 갱신됩니다.</p>
+        </div>
+        <div style="padding:1.2rem 1.4rem 1.4rem">
+          <div id="resultBody"></div>
+
+          <div style="margin-top:1.6rem;border-top:1px solid var(--line);padding-top:1.2rem">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:.6rem">
+              <h4 style="margin:0">반기별 진단 이력</h4>
+              <button class="btn btn--primary btn--sm" id="btnSaveHist" type="button">이번 진단 저장</button>
+            </div>
+            <div id="historyBody"></div>
+            <p style="font-size:.76rem;color:var(--ink-3);margin:.7rem 0 0">이력은 이 브라우저에만 보관됩니다. 상·하반기 점검을 반복하면 개선 추이 증빙으로 활용할 수 있습니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="note note--bad" style="margin:0 0 1rem">
+        <p style="margin:0"><strong>한계 고지.</strong> 본 진단은 자율점검 보조자료이며 법률 자문이 아닙니다. 조문·적용 제외 범위·의무교육 시간은 개정 법령 및 유권해석에 따라 달라질 수 있으므로, 최종 판정은 최신 조문 확인 후 이루어져야 합니다.</p>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <h4>SAPE-Dx</h4>
+        <p style="margin:0">중대재해처벌법상 사업주·경영책임자의 안전 및 보건 확보의무 이행 자율진단 도구. 반기 1회 이상 점검·평가 누락 방지와 사무직 전용 사업장 특례를 핵심 설계 대상으로 합니다.</p>
+      </div>
+      <div>
+        <h4>바로가기</h4>
+        <p style="margin:0;line-height:2">
+          <a href="index.html">기획서</a><br>
+          <a href="index.html#model">진단 모델</a><br>
+          <a href="prompt.html">AI 프롬프트</a>
+        </p>
+      </div>
+      <div>
+        <h4>근거</h4>
+        <p style="margin:0;line-height:2">
+          중대재해처벌법 제4조·시행령 제4조·제5조<br>
+          산업안전보건법 및 시행령·시행규칙<br>
+          경영책임자 의무 이행 자율점검표(붙임 1)
+        </p>
+      </div>
+    </div>
+    <div class="footer__legal">
+      자율점검 보조자료이며 법률 자문이 아닙니다. · © 2026 SAPE-Dx
+    </div>
+  </div>
+</footer>
+
+<script src="js/diagnostic-data.js"></script>
+<script src="js/dx-app.js"></script>
+</body>
+</html>
